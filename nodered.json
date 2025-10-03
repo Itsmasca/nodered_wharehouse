@@ -1,0 +1,767 @@
+[
+    {
+        "id": "0b8f64e7b5106128",
+        "type": "tab",
+        "label": "Warehouse Task Manager",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "465cd058d01e37b0",
+        "type": "ui_dropdown",
+        "z": "0b8f64e7b5106128",
+        "name": "Station Selector",
+        "label": "Select Station",
+        "tooltip": "",
+        "place": "Select station",
+        "group": "ui_group_metrics",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "options": [
+            {
+                "label": "A1",
+                "value": "A1",
+                "type": "str"
+            },
+            {
+                "label": "A2",
+                "value": "A2",
+                "type": "str"
+            },
+            {
+                "label": "B1",
+                "value": "B1",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "station",
+        "topicType": "str",
+        "className": "",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "382d5143b2474b2e",
+                "c2a6034106151f41"
+            ]
+        ]
+    },
+    {
+        "id": "382d5143b2474b2e",
+        "type": "change",
+        "z": "0b8f64e7b5106128",
+        "name": "Store Selected Station",
+        "rules": [
+            {
+                "t": "set",
+                "p": "selectedStation",
+                "pt": "flow",
+                "to": "payload",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 380,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4809a1299666b35d",
+        "type": "inject",
+        "z": "0b8f64e7b5106128",
+        "name": "Initialize Station",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "A1",
+        "payloadType": "str",
+        "x": 140,
+        "y": 60,
+        "wires": [
+            [
+                "382d5143b2474b2e",
+                "c29dbcab63c96824"
+            ]
+        ]
+    },
+    {
+        "id": "c29dbcab63c96824",
+        "type": "change",
+        "z": "0b8f64e7b5106128",
+        "name": "Set Dropdown to A1",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "A1",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 370,
+        "y": 60,
+        "wires": [
+            [
+                "465cd058d01e37b0"
+            ]
+        ]
+    },
+    {
+        "id": "8e90ea10f028c829",
+        "type": "ui_form",
+        "z": "0b8f64e7b5106128",
+        "name": "Task Assignment Form",
+        "label": "",
+        "group": "ui_group_assign",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "options": [
+            {
+                "label": "Worker ID",
+                "value": "workerId",
+                "type": "text",
+                "required": true
+            },
+            {
+                "label": "Station",
+                "value": "station",
+                "type": "text",
+                "required": true
+            },
+            {
+                "label": "SKU",
+                "value": "sku",
+                "type": "text",
+                "required": true
+            },
+            {
+                "label": "Quantity",
+                "value": "qty",
+                "type": "number",
+                "required": true
+            }
+        ],
+        "formValue": {
+            "workerId": "",
+            "station": "",
+            "sku": "",
+            "qty": ""
+        },
+        "payload": "",
+        "submit": "Create Task",
+        "cancel": "Clear",
+        "topic": "create_task",
+        "topicType": "str",
+        "splitLayout": false,
+        "x": 160,
+        "y": 200,
+        "wires": [
+            [
+                "c2526d5ed2192303"
+            ]
+        ]
+    },
+    {
+        "id": "c2526d5ed2192303",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Prepare Create Request",
+        "func": "msg.payload = {\n    action: \"assign\",\n    workerId: msg.payload.workerId,\n    station: msg.payload.station,\n    sku: msg.payload.sku,\n    qty: parseInt(msg.payload.qty)\n};\n\nmsg.url = \"http://localhost:3000/assign/create\";\nmsg.method = \"POST\";\nmsg.headers = {\n    \"Content-Type\": \"application/json\"\n};\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 200,
+        "wires": [
+            [
+                "4bfe396284ccc076"
+            ]
+        ]
+    },
+    {
+        "id": "4bfe396284ccc076",
+        "type": "http request",
+        "z": "0b8f64e7b5106128",
+        "name": "POST Create Task",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "senderr": false,
+        "x": 630,
+        "y": 200,
+        "wires": [
+            [
+                "a7dfba58de5a14a5",
+                "5274f9bc75dcef86"
+            ]
+        ]
+    },
+    {
+        "id": "a7dfba58de5a14a5",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Format Notification",
+        "func": "if (msg.payload && msg.payload.message) {\n    msg.payload = msg.payload.message;\n} else {\n    msg.payload = \"Task created successfully\";\n}\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 870,
+        "y": 200,
+        "wires": [
+            [
+                "84e4079de2cb4778"
+            ]
+        ]
+    },
+    {
+        "id": "84e4079de2cb4778",
+        "type": "ui_toast",
+        "z": "0b8f64e7b5106128",
+        "position": "top right",
+        "displayTime": "3",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Create Toast",
+        "x": 1070,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "cf2f63a6062c0c07",
+        "type": "inject",
+        "z": "0b8f64e7b5106128",
+        "name": "Auto Refresh (30s)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "30",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 300,
+        "wires": [
+            [
+                "aba1467f93768267",
+                "c2a6034106151f41"
+            ]
+        ]
+    },
+    {
+        "id": "bc149217ebe1acad",
+        "type": "ui_button",
+        "z": "0b8f64e7b5106128",
+        "name": "Refresh Button",
+        "group": "ui_group_open_tasks",
+        "order": 1,
+        "width": "2",
+        "height": "1",
+        "passthru": false,
+        "label": "Refresh",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "refresh",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "refresh",
+        "topicType": "str",
+        "x": 140,
+        "y": 340,
+        "wires": [
+            [
+                "aba1467f93768267",
+                "c2a6034106151f41"
+            ]
+        ]
+    },
+    {
+        "id": "5274f9bc75dcef86",
+        "type": "delay",
+        "z": "0b8f64e7b5106128",
+        "name": "Delay 1s",
+        "pauseType": "delay",
+        "timeout": "1",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 840,
+        "y": 240,
+        "wires": [
+            [
+                "aba1467f93768267",
+                "c2a6034106151f41"
+            ]
+        ]
+    },
+    {
+        "id": "7ae696588f0bc370",
+        "type": "http request",
+        "z": "0b8f64e7b5106128",
+        "name": "GET All Tasks",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "senderr": true,
+        "x": 370,
+        "y": 300,
+        "wires": [
+            [
+                "ba6badbc91b57c06"
+            ]
+        ]
+    },
+    {
+        "id": "aba1467f93768267",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Set Tasks URL",
+        "func": "msg.url = \"http://localhost:3000/assign/tasks\";\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 180,
+        "y": 300,
+        "wires": [
+            [
+                "7ae696588f0bc370"
+            ]
+        ]
+    },
+    {
+        "id": "ba6badbc91b57c06",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Parse Tasks Response",
+        "func": "try {\n    if (typeof msg.payload === 'string') {\n        msg.payload = JSON.parse(msg.payload);\n    }\n    return msg;\n} catch (e) {\n    node.error(\"Error parsing tasks response: \" + e.message);\n    node.warn(\"Raw response: \" + msg.payload);\n    msg.payload = { tasks: [] };\n    return msg;\n}",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 300,
+        "wires": [
+            [
+                "ecfb0f42315f816e"
+            ]
+        ]
+    },
+    {
+        "id": "ecfb0f42315f816e",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Filter Open Tasks",
+        "func": "const tasks = msg.payload.tasks || [];\nconst openTasks = tasks.filter(task => task.status === 'assigned');\n\n// Store all tasks in flow context\nflow.set('allTasks', tasks);\nflow.set('openTasks', openTasks);\n\nmsg.payload = openTasks;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 300,
+        "wires": [
+            [
+                "3384aa9bf5badfea"
+            ]
+        ]
+    },
+    {
+        "id": "3384aa9bf5badfea",
+        "type": "ui_template",
+        "z": "0b8f64e7b5106128",
+        "group": "ui_group_open_tasks",
+        "name": "Open Tasks Table",
+        "order": 2,
+        "width": "12",
+        "height": "8",
+        "format": "<style>\n    .task-table {\n        width: 100%;\n        border-collapse: collapse;\n        margin-top: 10px;\n    }\n    .task-table th {\n        background-color: #3f51b5;\n        color: white;\n        padding: 10px;\n        text-align: left;\n        font-weight: bold;\n    }\n    .task-table td {\n        padding: 8px;\n        border-bottom: 1px solid #ddd;\n    }\n    .task-table tr:hover {\n        background-color: #f5f5f5;\n    }\n    .done-btn {\n        background-color: #4CAF50;\n        color: white;\n        border: none;\n        padding: 6px 12px;\n        cursor: pointer;\n        border-radius: 4px;\n        font-size: 14px;\n    }\n    .done-btn:hover {\n        background-color: #45a049;\n    }\n    .no-tasks {\n        text-align: center;\n        padding: 20px;\n        color: #999;\n        font-style: italic;\n    }\n</style>\n\n<div ng-if=\"msg.payload.length > 0\">\n    <table class=\"task-table\">\n        <thead>\n            <tr>\n                <th>Worker</th>\n                <th>Station</th>\n                <th>SKU</th>\n                <th>Qty</th>\n                <th>Assigned At</th>\n                <th>Action</th>\n            </tr>\n        </thead>\n        <tbody>\n            <tr ng-repeat=\"task in msg.payload\">\n                <td>{{task.workerId}}</td>\n                <td>{{task.station}}</td>\n                <td>{{task.sku}}</td>\n                <td>{{task.qty}}</td>\n                <td>{{task.assignedAt | date:'short'}}</td>\n                <td>\n                    <button class=\"done-btn\" ng-click=\"send({payload: {_id: task._id}})\">Done</button>\n                </td>\n            </tr>\n        </tbody>\n    </table>\n</div>\n<div ng-if=\"msg.payload.length === 0\" class=\"no-tasks\">\n    No open tasks\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 810,
+        "y": 300,
+        "wires": [
+            [
+                "6c316d706f189dfc"
+            ]
+        ]
+    },
+    {
+        "id": "6c316d706f189dfc",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Prepare Done Request",
+        "func": "if (msg.payload && msg.payload._id) {\n    msg.url = \"http://localhost:3000/assign/done\";\n    msg.method = \"POST\";\n    msg.headers = {\n        \"Content-Type\": \"application/json\"\n    };\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 180,
+        "y": 420,
+        "wires": [
+            [
+                "0ec596e63c1e6790"
+            ]
+        ]
+    },
+    {
+        "id": "0ec596e63c1e6790",
+        "type": "http request",
+        "z": "0b8f64e7b5106128",
+        "name": "POST Mark Done",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "senderr": false,
+        "x": 410,
+        "y": 420,
+        "wires": [
+            [
+                "bc1e7c1ccd6f2569",
+                "5274f9bc75dcef86"
+            ]
+        ]
+    },
+    {
+        "id": "bc1e7c1ccd6f2569",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Format Done Notification",
+        "func": "if (msg.payload && msg.payload.message) {\n    msg.payload = msg.payload.message;\n} else {\n    msg.payload = \"Task marked as done\";\n}\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 640,
+        "y": 420,
+        "wires": [
+            [
+                "9f9691056cc02ef3"
+            ]
+        ]
+    },
+    {
+        "id": "9f9691056cc02ef3",
+        "type": "ui_toast",
+        "z": "0b8f64e7b5106128",
+        "position": "top right",
+        "displayTime": "3",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Done Toast",
+        "x": 860,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "c2a6034106151f41",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Build Metrics URL",
+        "func": "const station = flow.get('selectedStation') || 'A1';\nconst minutes = 60;\n\nmsg.url = `http://localhost:3000/assign/metrics?station=${station}&minutes=${minutes}`;\nmsg.method = \"GET\";\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 520,
+        "wires": [
+            [
+                "63a645f52331ba6c"
+            ]
+        ]
+    },
+    {
+        "id": "63a645f52331ba6c",
+        "type": "http request",
+        "z": "0b8f64e7b5106128",
+        "name": "GET Metrics",
+        "method": "use",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "senderr": true,
+        "x": 590,
+        "y": 520,
+        "wires": [
+            [
+                "90990777594665b4"
+            ]
+        ]
+    },
+    {
+        "id": "90990777594665b4",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Parse Metrics Response",
+        "func": "try {\n    if (typeof msg.payload === 'string') {\n        msg.payload = JSON.parse(msg.payload);\n    }\n    return msg;\n} catch (e) {\n    node.error(\"Error parsing metrics response: \" + e.message);\n    node.warn(\"Raw response: \" + msg.payload);\n    msg.statusCode = 404;\n    msg.payload = { success: false };\n    return msg;\n}",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 790,
+        "y": 520,
+        "wires": [
+            [
+                "e2020c28fc8fd5f8"
+            ]
+        ]
+    },
+    {
+        "id": "e2020c28fc8fd5f8",
+        "type": "function",
+        "z": "0b8f64e7b5106128",
+        "name": "Process Metrics",
+        "func": "const station = flow.get('selectedStation') || 'A1';\n\nif (msg.statusCode === 404 || !msg.payload.success) {\n    // No tasks found - send empty data\n    return [\n        null, // Don't send anything to chart if no data\n        {\n            payload: {\n                station: station,\n                summary: {\n                    totalTasks: 0,\n                    completedTasks: 0,\n                    assignedTasks: 0,\n                    completionRate: \"0%\"\n                },\n                quantity: {\n                    totalQty: 0,\n                    completedQty: 0,\n                    remainingQty: 0\n                },\n                performance: {\n                    avgProcessingTimeSeconds: 0,\n                    tasksPerMinute: \"0.00\",\n                    completedTasksPerMinute: \"0.00\"\n                }\n            },\n            topic: \"metrics_data\"\n        },\n        {\n            payload: `${station}: 0.00 units/min`,\n            topic: \"pickrate\"\n        }\n    ];\n}\n\nconst metrics = msg.payload.metrics;\n\n// Store metrics in flow\nflow.set('currentMetrics', metrics);\n\n// Calculate pick rate per minute\nconst completedQty = metrics.quantity.completedQty;\nconst minutes = metrics.timeRange.minutes;\nconst pickRate = (completedQty / minutes).toFixed(2);\n\n// Prepare chart data - pick rate over time\nconst tasks = metrics.tasks;\n\n// Group tasks by 5-minute intervals\nconst intervals = {};\ntasks.forEach(task => {\n    if (task.status === 'done' && task.finishedAt) {\n        const finishTime = new Date(task.finishedAt);\n        const intervalKey = Math.floor(finishTime.getTime() / (5 * 60 * 1000)) * (5 * 60 * 1000);\n        \n        if (!intervals[intervalKey]) {\n            intervals[intervalKey] = {\n                time: new Date(intervalKey),\n                qty: 0,\n                count: 0\n            };\n        }\n        intervals[intervalKey].qty += task.qty;\n        intervals[intervalKey].count++;\n    }\n});\n\n// Convert to chart format - send multiple messages for line chart\nconst sortedKeys = Object.keys(intervals).sort();\nconst chartMessages = [];\n\nif (sortedKeys.length > 0) {\n    sortedKeys.forEach(key => {\n        const interval = intervals[key];\n        const rate = parseFloat((interval.qty / 5).toFixed(2)); // units per minute in 5-min interval\n        chartMessages.push({\n            payload: rate,\n            topic: station,\n            timestamp: new Date(parseInt(key)).getTime()\n        });\n    });\n}\n\n// Output to different nodes\nreturn [\n    chartMessages.length > 0 ? chartMessages : null,\n    {\n        payload: metrics,\n        topic: \"metrics_data\"\n    },\n    {\n        payload: `${station}: ${pickRate} units/min`,\n        topic: \"pickrate\"\n    }\n];",
+        "outputs": 3,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 520,
+        "wires": [
+            [
+                "a287a6f0f7811908"
+            ],
+            [
+                "05d638b0718d6a93"
+            ],
+            [
+                "229d7a2b2853149f"
+            ]
+        ]
+    },
+    {
+        "id": "a287a6f0f7811908",
+        "type": "split",
+        "z": "0b8f64e7b5106128",
+        "name": "Split Chart Data",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "x": 1230,
+        "y": 480,
+        "wires": [
+            [
+                "8e72d3f9495a51a3"
+            ]
+        ]
+    },
+    {
+        "id": "8e72d3f9495a51a3",
+        "type": "ui_chart",
+        "z": "0b8f64e7b5106128",
+        "name": "Pick Rate Trend",
+        "group": "ui_group_chart",
+        "order": 1,
+        "width": "12",
+        "height": "6",
+        "label": "Pick Rate Trend (units/min per 5-min interval)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "No completed tasks yet",
+        "dot": true,
+        "ymin": "0",
+        "ymax": "",
+        "removeOlder": "2",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1450,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "229d7a2b2853149f",
+        "type": "ui_text",
+        "z": "0b8f64e7b5106128",
+        "group": "ui_group_metrics",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "name": "Current Pick Rate",
+        "label": "Current Pick Rate",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 1070,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "05d638b0718d6a93",
+        "type": "ui_template",
+        "z": "0b8f64e7b5106128",
+        "group": "ui_group_metrics",
+        "name": "Metrics Summary",
+        "order": 3,
+        "width": "6",
+        "height": "8",
+        "format": "<style>\n    .metrics-container {\n        padding: 10px;\n        font-family: Arial, sans-serif;\n    }\n    .metrics-container h3 {\n        margin-top: 0;\n        color: #3f51b5;\n        border-bottom: 2px solid #3f51b5;\n        padding-bottom: 5px;\n    }\n    .metric-row {\n        display: flex;\n        justify-content: space-between;\n        padding: 8px 0;\n        border-bottom: 1px solid #eee;\n    }\n    .metric-label {\n        font-weight: bold;\n        color: #666;\n    }\n    .metric-value {\n        color: #333;\n    }\n    .section-divider {\n        margin: 15px 0;\n        border-top: 2px solid #ddd;\n    }\n</style>\n\n<div class=\"metrics-container\">\n    <h3>Summary (Last 60 min)</h3>\n    \n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Total Tasks:</span>\n        <span class=\"metric-value\">{{msg.payload.summary.totalTasks}}</span>\n    </div>\n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Completed:</span>\n        <span class=\"metric-value\">{{msg.payload.summary.completedTasks}}</span>\n    </div>\n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Assigned:</span>\n        <span class=\"metric-value\">{{msg.payload.summary.assignedTasks}}</span>\n    </div>\n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Completion Rate:</span>\n        <span class=\"metric-value\">{{msg.payload.summary.completionRate}}</span>\n    </div>\n    \n    <div class=\"section-divider\"></div>\n    \n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Total Quantity:</span>\n        <span class=\"metric-value\">{{msg.payload.quantity.totalQty}}</span>\n    </div>\n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Completed Qty:</span>\n        <span class=\"metric-value\">{{msg.payload.quantity.completedQty}}</span>\n    </div>\n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Remaining Qty:</span>\n        <span class=\"metric-value\">{{msg.payload.quantity.remainingQty}}</span>\n    </div>\n    \n    <div class=\"section-divider\"></div>\n    \n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Avg Processing Time:</span>\n        <span class=\"metric-value\">{{msg.payload.performance.avgProcessingTimeSeconds}}s</span>\n    </div>\n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Tasks/Minute:</span>\n        <span class=\"metric-value\">{{msg.payload.performance.tasksPerMinute}}</span>\n    </div>\n    <div class=\"metric-row\">\n        <span class=\"metric-label\">Completed/Minute:</span>\n        <span class=\"metric-value\">{{msg.payload.performance.completedTasksPerMinute}}</span>\n    </div>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1060,
+        "y": 560,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_group_metrics",
+        "type": "ui_group",
+        "name": "Station Metrics",
+        "tab": "ui_tab_main",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "ui_group_assign",
+        "type": "ui_group",
+        "name": "Assign Task",
+        "tab": "ui_tab_main",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "ui_group_open_tasks",
+        "type": "ui_group",
+        "name": "Open Tasks",
+        "tab": "ui_tab_main",
+        "order": 2,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "ui_group_chart",
+        "type": "ui_group",
+        "name": "Pick Rate Trends",
+        "tab": "ui_tab_main",
+        "order": 4,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "ui_tab_main",
+        "type": "ui_tab",
+        "name": "Warehouse Dashboard",
+        "icon": "dashboard",
+        "order": 1
+    },
+    {
+        "id": "83c9adefa3dab8f2",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
